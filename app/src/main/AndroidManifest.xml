@@ -4,22 +4,7 @@
     <!-- Network & Connectivity -->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
-
-    <!-- Personal Sideloaded APK: Automatic Background SMS Gateway -->
-    <uses-permission android:name="android.permission.RECEIVE_SMS" />
-    <uses-permission android:name="android.permission.SEND_SMS" />
-    <uses-permission android:name="android.permission.READ_PHONE_STATE" />
-
-    <!-- Background Execution, Boot Recovery & Status Notifications -->
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_REMOTE_MESSAGING" />
-    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
-    <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
-
-    <uses-feature
-        android:name="android.hardware.telephony"
-        android:required="false" />
 
     <queries>
         <intent>
@@ -58,39 +43,6 @@
                 <data android:mimeType="text/plain" />
             </intent-filter>
         </activity>
-
-        <!-- Persistent Foreground Service for 24/7 Home SMS Gateway -->
-        <service
-            android:name=".service.SmsGatewayForegroundService"
-            android:directBootAware="false"
-            android:enabled="true"
-            android:exported="false"
-            android:foregroundServiceType="remoteMessaging" />
-
-        <!-- Incoming SMS BroadcastReceiver -->
-        <receiver
-            android:name=".receiver.IncomingSmsReceiver"
-            android:directBootAware="false"
-            android:enabled="true"
-            android:exported="true"
-            android:permission="android.permission.BROADCAST_SMS">
-            <intent-filter>
-                <action android:name="android.provider.Telephony.SMS_RECEIVED" />
-            </intent-filter>
-        </receiver>
-
-        <!-- Auto-restart Gateway after Reboot or App Update -->
-        <receiver
-            android:name=".receiver.BootCompletedReceiver"
-            android:directBootAware="false"
-            android:enabled="true"
-            android:exported="true">
-            <intent-filter>
-                <action android:name="android.intent.action.BOOT_COMPLETED" />
-                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
-            </intent-filter>
-        </receiver>
-
     </application>
 
 </manifest>
