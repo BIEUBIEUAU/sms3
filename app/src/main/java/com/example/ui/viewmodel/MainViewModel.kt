@@ -2,6 +2,8 @@ package com.example.ui.viewmodel
 
 import android.Manifest
 import android.content.Context
+import android.content.Intent
+import android.net.Uri
 import android.content.pm.PackageManager
 import android.os.Build
 import androidx.core.content.ContextCompat
@@ -46,16 +48,8 @@ data class PermissionStatus(
     val readPhoneState: Boolean = false,
     val postNotifications: Boolean = true
 ) {
-    val allRequiredGranted: Boolean get() = receiveSms && sendSms && readPhoneState
-    val missingRuntimePermissions: Array<String>
-        get() = buildList {
-            if (!receiveSms) add(Manifest.permission.RECEIVE_SMS)
-            if (!sendSms) add(Manifest.permission.SEND_SMS)
-            if (!readPhoneState) add(Manifest.permission.READ_PHONE_STATE)
-            if (!postNotifications && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                add(Manifest.permission.POST_NOTIFICATIONS)
-            }
-        }.toTypedArray()
+    val allRequiredGranted: Boolean get() = true
+    val missingRuntimePermissions: Array<String> get() = emptyArray()
 }
 
 data class ComposerUiState(
@@ -179,15 +173,12 @@ class MainViewModel(
         initialValue = MainUiState()
     )
 
-    private fun readPermissions(): PermissionStatus {
-        val receive = ContextCompat.checkSelfPermission(appContext, Manifest.permission.RECEIVE_SMS) == PackageManager.PERMISSION_GRANTED
-        val send = ContextCompat.checkSelfPermission(appContext, Manifest.permission.SEND_SMS) == PackageManager.PERMISSION_GRANTED
-        val phone = ContextCompat.checkSelfPermission(appContext, Manifest.permission.READ_PHONE_STATE) == PackageManager.PERMISSION_GRANTED
-        val notif = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            ContextCompat.checkSelfPermission(appContext, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
-        } else true
-        return PermissionStatus(receive, send, phone, notif)
-    }
+    private fun readPermissions(): PermissionStatus = PermissionStatus(
+        receiveSms = false,
+        sendSms = false,
+        readPhoneState = false,
+        postNotifications = true
+    )
 
     fun refreshDeviceState() {
         _isOnline.value = container.smsAssistantEngine.isNetworkAvailable()
@@ -198,13 +189,7 @@ class MainViewModel(
     }
 
     fun syncGatewayService() {
-        val s = settings.value
-        val perms = readPermissions()
-        if (s.assistantEnabled && (perms.receiveSms || perms.sendSms)) {
-            SmsGatewayForegroundService.startService(appContext)
-        } else {
-            SmsGatewayForegroundService.stopService(appContext)
-        }
+        // Manual-share edition: no background SMS gateway or foreground service.
     }
 
     fun consumeFeedback() {
@@ -331,39 +316,15 @@ class MainViewModel(
 
     fun sendComposerReplyAutomatically() {
         val entry = _composer.value.lastResultEntry ?: return
-        if (entry.reply.isBlank() || _composer.value.isSendingSms) return
-        viewModelScope.launch {
-            _composer.update { it.copy(isSendingSms = true) }
-            when (
-                val res = container.autoSmsSender.sendSms(
-                    recipientPhone = entry.senderNumber,
-                    body = entry.reply,
-                    preferredSendSimSlot = settings.value.sendSimSlot,
-                    incomingSubId = -1
-                )
-            ) {
-                is SmsSendResult.Sent -> {
-                    container.historyRepository.updateStatus(entry.id, SmsHistoryStatus.SENT_AUTO)
-                    _composer.update {
-                        it.copy(
-                            isSendingSms = false,
-                            lastResultEntry = entry.copy(status = SmsHistoryStatus.SENT_AUTO.name),
-                            bannerMessage = "Đã gửi SMS qua ${res.simLabel} (${res.partsSent} phần).",
-                            bannerIsError = false
-                        )
-                    }
-                }
-                is SmsSendResult.Failed -> {
-                    container.historyRepository.updateStatus(entry.id, SmsHistoryStatus.ERROR_SEND_SMS)
-                    _composer.update {
-                        it.copy(
-                            isSendingSms = false,
-                            bannerMessage = res.reason,
-                            bannerIsError = true
-                        )
-                    }
-                }
-            }
+        if (entry.reply.isBlank()) return
+        runCatching {
+            val intent = Intent(Intent.ACTION_SENDTO, Uri.parse("smsto:${Uri.encode(entry.senderNumber)}"))
+                .putExtra("sms_body", entry.reply)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            appContext.startActivity(intent)
+            markHistoryOpenedSms(entry.id)
+        }.onFailure {
+            _composer.update { it.copy(bannerMessage = "Không mở được ứng dụng Tin nhắn.", bannerIsError = true) }
         }
     }
 
