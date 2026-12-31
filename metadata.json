@@ -1,0 +1,6 @@
+{
+  "name": "SMS AI Assistant",
+  "description": "Trợ lý trả lời tin nhắn SMS bằng Groq AI tối ưu 170 ký tự tiếng Việt, lọc số SIM 1 được phép và bảo mật API Key bằng Android Keystore cho Xiaomi Mi 11 Lite 5G.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

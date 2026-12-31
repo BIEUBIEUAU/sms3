@@ -1,0 +1,10 @@
+<resources>
+    <string name="app_name">SMS AI Assistant</string>
+    <string name="notification_channel_id">sms_ai_status_channel</string>
+    <string name="notification_channel_name">Trạng thái SMS AI Assistant</string>
+    <string name="notification_channel_desc">Thông báo khi trợ lý AI sẵn sàng hoặc hoàn tất soạn phản hồi SMS.</string>
+    <string name="tab_dashboard">Tổng quan</string>
+    <string name="tab_history">Lịch sử</string>
+    <string name="tab_settings">Cài đặt</string>
+    <string name="tab_guide">Hướng dẫn</string>
+</resources>
