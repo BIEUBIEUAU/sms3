@@ -337,7 +337,7 @@ fun DashboardScreen(
                                 color = MaterialTheme.colorScheme.onSurface
                             )
                             Text(
-                                text = "Mô phỏng tin đến để thử độ dài ${settings.maxReplyChars} ký tự & gửi qua SIM đã chọn",
+                                text = "Chia sẻ SMS vào đây hoặc nhập nội dung; AI soạn câu trả lời để bạn tự kiểm tra và gửi",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -541,7 +541,7 @@ fun DashboardScreen(
                                                     modifier = Modifier.size(16.dp)
                                                 )
                                                 Spacer(modifier = Modifier.width(6.dp))
-                                                Text(if (perms.sendSms) "Gửi SMS ngay" else "Mở Tin nhắn")
+                                                Text("Mở Tin nhắn")
                                             }
                                         }
                                     }
